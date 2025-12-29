@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Consulta de Preço</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #e74646;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.logo {
+    max-width: 180px;
+    margin-bottom: 10px;
+}
+
+h2 {
+    margin: 10px 0 20px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    background: #e74646;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.9;
+}
+
+#reader {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+}
+
+#resultado {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    background: #f4f4f4;
+    font-size: 18px;
+}
+
+.preco {
+    font-size: 36px;
+    color: #2e7d32;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <img src="img/logo.png" class="logo" alt="Logo">
+
+    <h2>📦 Busca Preço</h2>
+
+    <button onclick="iniciarScanner()">
+        📷 Escanear código
+    </button>
+
+    <div id="reader"></div>
+    <div id="resultado"></div>
+</div>
+
+<script>
+let scanner;
+
+function iniciarScanner() {
+    document.getElementById("reader").style.display = "block";
+    document.getElementById("resultado").innerHTML = "";
+
+    scanner = new Html5Qrcode("reader");
+
+    scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (codigo) => {
+            scanner.stop();
+            document.getElementById("reader").style.display = "none";
+            buscarPreco(codigo);
+        }
+    );
+}
+
+function buscarPreco(codigo) {
+    fetch("api_preco.php?codigo=" + codigo)
+        .then(res => res.json())
+        .then(data => {
+            if (data.erro) {
+                document.getElementById("resultado").innerHTML = data.erro;
+            } else {
+                document.getElementById("resultado").innerHTML = `
+                    <strong>${data.descricao}</strong><br>
+                    <span class="preco">R$ ${parseFloat(data.preco).toFixed(2)}</span>
+                `;
+            }
+        })
+        .catch(() => {
+            document.getElementById("resultado").innerHTML = "Erro ao consultar preço.";
+        });
+}
+</script>
+
+</body>
+</html>
